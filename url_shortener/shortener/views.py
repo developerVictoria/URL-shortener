@@ -14,13 +14,24 @@ class ProcessURL(View):
         pass
 
 class ProcessRequest(View):
-    def process_request(request):
-        return HttpResponse("Placeholder")
+    #get the full url from the shortened one 
+    def get(self, request):
+        return HttpResponse(f'Url placeholder')
+    
+    def post(self, request):
+        return HttpResponse(f'Url registered and shortened - url')
+
+    def delete(self, request):
+        pass
+
+    def put(self, request):
+        pass
+
 
 class ProcessStatistics(View):
     def collect_statistics():
         pass
-    
+
     def get_statistics():
         pass
 
