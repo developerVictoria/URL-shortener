@@ -15,8 +15,8 @@ class ProcessURL(View):
 
 class ProcessRequest(View):
     #get the full url from the shortened one 
-    def get(self, request):
-        return HttpResponse(f'Url placeholder')
+    def get(self, request, url):
+        return HttpResponse(f'Url placeholder received: {url}')
     
     def post(self, request):
         return HttpResponse(f'Url registered and shortened - url')
