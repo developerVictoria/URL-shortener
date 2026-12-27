@@ -5,7 +5,8 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 from .models import URLAddress
-from.serializer import URLSerializer
+from.serializer import URLSerializer, CreateLinkSerializer, FullLinkSerializer
+from django.utils.decorators import method_decorator
 # Create your views here.
 
 class ProcessURL(View):
@@ -23,6 +24,7 @@ class ProcessURL(View):
 
 class ProcessRequest(View):
     #get the full url from the shortened one 
+    @method_decorator(api_view(['GET']))
     def get(self, request, shortCode):
         #call the get_url(url)
         #check if response if empty string - 
@@ -36,9 +38,11 @@ class ProcessRequest(View):
         #"updatedAt": "2026-12-26T12:00:00Z"
         #}
         #form response body nad return success
-        return HttpResponse(f'Url placeholder received: {shortCode}')
-    
+        return Response(URLSerializer({"shortCode": shortCode, "url": "https://yt.com"}).data)
+
+    @method_decorator(api_view(['POST']))
     def post(self, request):
+        serializer = CreateLinkSerializer(data=request.data)
         return HttpResponse(f'Url registered and shortened - url')
 
     def delete(self, request):
