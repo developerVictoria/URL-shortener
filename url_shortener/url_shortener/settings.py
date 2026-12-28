@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
-    'url_shortener'
+    'shortener'
 ]
 
 MIDDLEWARE = [
@@ -80,6 +80,17 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+#Cache
+
+#CACHES = {
+#    "default": {
+#        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+#        "LOCATION": "redis://<your-redis-host>:6379",
+#        "TIMEOUT": 300,
+#        "KEY_PREFIX": "myapp",
+#    }
+#}
+
 
 
 # Password validation
