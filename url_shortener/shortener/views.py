@@ -14,6 +14,9 @@ class ProcessURL(View):
         pass
 
     def get_url(shortCode):
+        urls = URLAddress.objects.all()
+        serializer = FullLinkSerializer(urls, many=True)
+        return serializer.data
         #shorten link checked for the entrance in cache Redis
         #if not provided, search the db
         #if not present in either return empty string
@@ -25,20 +28,12 @@ class ProcessURL(View):
 class ProcessRequest(View):
     #get the full url from the shortened one 
     @method_decorator(api_view(['GET']))
-    def get(request, shortCode, format=None):
-        #call the get_url(url)
-        #check if response if empty string - 
-        #if empty return 401 Invalid request
-        #if not return the proper body response:
-        #{
-        #"id": "1",
-        #"url": "https://www.example.com/some/long/url",
-        #"shortCode": "url",
-        #"createdAt": "2026-12-26T12:00:00Z",
-        #"updatedAt": "2026-12-26T12:00:00Z"
-        #}
-        #form response body nad return success
-        return Response(URLSerializer({"shortCode": shortCode, "url": "https://yt.com"}).data)
+    def get(self, request, shortCode, format=None):
+        urls = ProcessURL.get_url(shortCode)
+        if urls:
+            return Response(urls, status=status.HTTP_200_OK)
+        else:
+            return Response([],  status=status.HTTP_404_NOT_FOUND)
 
 
     @method_decorator(api_view(['POST']))
