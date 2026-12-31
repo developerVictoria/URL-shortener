@@ -7,10 +7,15 @@ from rest_framework import status
 from .models import URLAddress
 from.serializer import URLSerializer, CreateLinkSerializer, FullLinkSerializer
 from django.utils.decorators import method_decorator
-# Create your views here.
 
 class ProcessURL(View):
     def write_url():
+        pass
+
+    def delete_url(shortCode):
+        pass
+
+    def update_url(shortCode):
         pass
 
     def get_url(shortCode):
@@ -44,11 +49,12 @@ class ProcessRequest(View):
             return Response(f'Url registered {serializer.data}',status=status.HTTP_201_CREATED)
         return Response(status=status.HTTP_400_BAD_REQUEST)
 
-    def delete(request):
-        pass
+    def delete(self, request, shortCode,format=None):
 
-    def put(request):
-        pass
+        return Response(f'Url deleted {shortCode}',status=status.HTTP_200_OK)
+
+    def put(self, request, shortCode,format=None):
+        return Response(f'Url deleted {shortCode}',status=status.HTTP_202_ACCEPTED)
 
 
 class ProcessStatistics(View):
