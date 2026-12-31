@@ -5,7 +5,7 @@ from .models import URLAddress
 class URLSerializer(serializers.ModelSerializer):
     class Meta:
         model = URLAddress
-        fields = ('url', 'shortCode')
+        fields = (['url', 'shortCode'])
 
 class FullLinkSerializer(serializers.ModelSerializer):
     class Meta:
@@ -15,4 +15,4 @@ class FullLinkSerializer(serializers.ModelSerializer):
 class CreateLinkSerializer(serializers.ModelSerializer):
     class Meta:
         model = URLAddress
-        fields = ('url')
+        fields = (['url'])
