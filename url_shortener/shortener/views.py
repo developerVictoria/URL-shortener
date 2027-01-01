@@ -13,10 +13,19 @@ class ProcessURL(View):
         pass
 
     def delete_url(url, shortCode):
-        pass
+        try:
+            url.delete()
+            return True
+        except:
+            return False
+
 
     def update_url(url, data):
-        pass
+        serializer = FullLinkSerializer(url, data = data)
+        if serializer.is_valid():
+            serializer.save()
+            return True
+        return False
 
     def get_url(shortCode):
         try:
