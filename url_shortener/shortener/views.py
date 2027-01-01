@@ -9,8 +9,14 @@ from.serializer import URLSerializer, CreateLinkSerializer, FullLinkSerializer
 from django.utils.decorators import method_decorator
 
 class ProcessURL(View):
-    def write_url():
-        pass
+    def write_url(data):
+        try:     
+            serializer = CreateLinkSerializer(data=data)
+            if serializer.is_valid():
+                serializer.save()
+                return serializer
+        except:
+            return []
 
     def delete_url(url, shortCode):
         try:
@@ -40,7 +46,6 @@ class ProcessURL(View):
         pass
 
 class ProcessRequest(View):
-    #get the full url from the shortened one 
     @method_decorator(api_view(['GET', 'PUT', 'DELETE']))
     def handle_short_code_request(self, request, shortCode, format=None):
         url = ProcessURL.get_url(shortCode)
@@ -59,11 +64,8 @@ class ProcessRequest(View):
 
     @method_decorator(api_view(['POST']))
     def post(self, request, format=None):
-        serializer = CreateLinkSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(f'Url registered {serializer.data}',status=status.HTTP_201_CREATED)
-        return Response(status=status.HTTP_400_BAD_REQUEST)
+            full_url_record = ProcessURL.write_url(request.data)
+            return Response(f'Url registered {full_url_record.data}',status=status.HTTP_201_CREATED) if full_url_record else Response(status=status.HTTP_400_BAD_REQUEST)
 
 
 class ProcessStatistics(View):
