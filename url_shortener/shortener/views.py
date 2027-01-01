@@ -12,33 +12,40 @@ class ProcessURL(View):
     def write_url():
         pass
 
-    def delete_url(shortCode):
+    def delete_url(url, shortCode):
         pass
 
-    def update_url(shortCode):
+    def update_url(url, data):
         pass
 
     def get_url(shortCode):
-        urls = URLAddress.objects.all()
-        serializer = FullLinkSerializer(urls, many=True)
-        return serializer.data
-        #shorten link checked for the entrance in cache Redis
-        #if not provided, search the db
-        #if not present in either return empty string
-        pass
+        try:
+            url = URLAddress.objects.get(shortCode=shortCode)
+            serializer = FullLinkSerializer(url, many=False)
+            return serializer.data
+        except url.DoesNotExist:
+            return []
+
 
     def shorten_url():
         pass
 
 class ProcessRequest(View):
     #get the full url from the shortened one 
-    @method_decorator(api_view(['GET']))
-    def get(self, request, shortCode, format=None):
-        urls = ProcessURL.get_url(shortCode)
-        if urls:
-            return Response(urls, status=status.HTTP_200_OK)
-        else:
-            return Response([],  status=status.HTTP_404_NOT_FOUND)
+    @method_decorator(api_view(['GET', 'PUT', 'DELETE']))
+    def handle_short_code_request(self, request, shortCode, format=None):
+        url = ProcessURL.get_url(shortCode)
+        if not url:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        
+        if request.method == 'GET':
+            return Response(url[url], status=status.HTTP_200_OK)
+        if request.method == 'PUT':
+            updated = ProcessURL.update_url(url, data = request.data)        
+            return Response(status=status.HTTP_202_ACCEPTED) if updated else Response(status=status.HTTP_304_NOT_MODIFIED)
+        if request.method == "DELETE":
+            deleted = ProcessURL.delete_url(url, shortCode)
+            return Response(status=status.HTTP_200_OK) if deleted else Response(status=status.HTTP_304_NOT_MODIFIED)
 
 
     @method_decorator(api_view(['POST']))
@@ -48,13 +55,6 @@ class ProcessRequest(View):
             serializer.save()
             return Response(f'Url registered {serializer.data}',status=status.HTTP_201_CREATED)
         return Response(status=status.HTTP_400_BAD_REQUEST)
-
-    def delete(self, request, shortCode,format=None):
-
-        return Response(f'Url deleted {shortCode}',status=status.HTTP_200_OK)
-
-    def put(self, request, shortCode,format=None):
-        return Response(f'Url deleted {shortCode}',status=status.HTTP_202_ACCEPTED)
 
 
 class ProcessStatistics(View):
